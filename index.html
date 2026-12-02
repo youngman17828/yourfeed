@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Preview your thumbnails in desktop and mobile YouTube feeds, Shorts, and Roblox game listings.">
-  <title>Your Feed — Thumbnail tester</title>
+  <title>Your Feed - YouTube</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="brand-symbol" viewBox="0 0 32 32">
+    <symbol id="brand-symbol" viewBox="3 3 26 24">
       <path d="M3 11a8 8 0 0 1 8-8h18v6a8 8 0 0 1-8 8H3Z"/>
       <path d="M3 21h16a6 6 0 0 1-6 6H3Z"/>
     </symbol>
@@ -92,7 +92,13 @@
         <div class="preview-content">
           <div class="preview-frame" id="preview-frame">
             <div class="feed-heading"><h3 id="feed-title">Home feed</h3><span>Sample feed</span></div>
+            <p class="move-hint" id="move-hint" hidden>Drag your thumbnail onto another card, or choose Move.</p>
+            <p class="sr-only" id="move-status" role="status"></p>
             <div class="feed-grid" id="feed-grid"></div>
+            <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
+              <div class="feed-heading"><h3 id="continue-title">Continue</h3><span>Square game icons</span></div>
+              <div class="feed-grid icons-grid" id="continue-grid"></div>
+            </section>
           </div>
         </div>
       </div>
@@ -116,9 +122,8 @@
 
   <template id="card-template">
     <article class="card">
-      <div class="thumbnail"><img alt=""><span class="art-caption"></span><span class="card-overlay"></span></div>
+      <div class="thumbnail"><img alt="" draggable="false"><span class="card-overlay"></span></div>
       <div class="card-details">
-        <span class="avatar" aria-hidden="true"></span>
         <div class="card-copy"><h4></h4><p class="card-author"></p><p class="card-stats"></p></div>
       </div>
     </article>

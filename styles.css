@@ -30,8 +30,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner, .footer-inner { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.brand { display: inline-flex; gap: 4px; align-items: flex-start; text-decoration: none; }
-.brand-mark { width: 22px; height: 22px; margin-top: -3px; flex: none; fill: currentColor; }
+.brand { display: inline-flex; gap: 7px; align-items: center; text-decoration: none; }
+.brand-mark { width: 43px; height: 40px; flex: none; fill: currentColor; }
 .brand-wordmark { font: 700 22px/.9 "Segoe UI", Arial, sans-serif; letter-spacing: -.045em; }
 .theme-switch, .view-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); background: var(--subtle); border-radius: 9px; }
 .theme-switch button, .view-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 6px; color: var(--muted); line-height: 1.4; }
@@ -82,32 +82,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .feed-heading h3 { margin: 0; letter-spacing: -.025em; font-size: 1rem; }
 .feed-heading span { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
 .feed-grid { display: grid; gap: 20px 13px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.shorts-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.roblox-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shorts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.roblox-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .icons-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 112px)); }
 .mobile .feed-grid { grid-template-columns: minmax(0, 1fr); }
 .mobile .shorts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card { min-width: 0; }
-.thumbnail { aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center; position: relative; border-radius: 8px; background: var(--subtle); container-type: inline-size; }
+.thumbnail { aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center; position: relative; border-radius: 8px; background: var(--subtle); }
 .shorts-grid .thumbnail { aspect-ratio: 9 / 16; }
 .icons-grid .thumbnail { aspect-ratio: 1; }
 .thumbnail img { width: 100%; height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; }
-.thumbnail.placeholder { color: #fff; background: #323232; isolation: isolate; }
-.thumbnail.placeholder::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .85; background: var(--sample-art); }
-.thumbnail[data-art="1"] { --sample-art: radial-gradient(ellipse at 68% 47%, #979797 0 20%, transparent 20.5%), repeating-linear-gradient(130deg, #313131 0 13%, #484848 13.2% 16%); }
-.thumbnail[data-art="2"] { --sample-art: radial-gradient(ellipse at 15% 120%, #bbb 0 33%, transparent 33.5%), radial-gradient(ellipse at 75% 110%, #646464 0 65%, #232323 65.5%); }
-.thumbnail[data-art="3"] { --sample-art: linear-gradient(40deg, #151515 0 41%, transparent 41.5%), repeating-conic-gradient(from 25deg at 74% 48%, #414141 0 12deg, #565656 12deg 24deg); }
-.thumbnail[data-art="4"] { --sample-art: radial-gradient(circle at 54% 60%, #777 0 19%, #333 19.5% 23%, #888 23.5% 36%, #252525 36.5%); }
-.thumbnail[data-art="5"] { --sample-art: linear-gradient(150deg, #aaa 0 27%, #777 27.5% 46%, #484848 46.5% 60%, #292929 60.5%); }
-.art-caption { color: white; text-shadow: 0 2px 10px #000; font-size: clamp(.75rem, 9.5cqw, 1.6rem); font-weight: 850; line-height: 1; letter-spacing: -.05em; text-transform: uppercase; text-align: center; max-width: 100%; padding: 5px; overflow-wrap: anywhere; }
 .thumbnail.empty { background: radial-gradient(var(--line) 1px, transparent 1px) var(--subtle) 0 0 / 10px 10px; border: 1px dashed var(--muted); }
-.thumbnail.empty button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-weight: 650; font-size: .8125rem; }
-.thumbnail.empty button:focus-visible { outline-offset: -3px; }
-.thumbnail.empty .icon { width: 14px; height: 14px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 3px; max-width: calc(100% - 8px); z-index: 1; }
+.thumbnail:not(.empty) .card-actions { position: absolute; top: 4px; left: 4px; }
+.card-actions button, .move-target { padding: 4px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font-weight: 650; font-size: .8125rem; }
+.card-actions button:hover, .move-target:hover { background: var(--subtle); }
+.card-actions button:focus-visible, .move-target:focus-visible { outline-offset: -3px; }
+.card-actions .move-button[aria-pressed="true"] { background: var(--ink); color: var(--inverse); }
+.thumbnail[draggable="true"] { cursor: grab; }
+.drag-source .thumbnail { opacity: .55; cursor: grabbing; }
+.drop-target .thumbnail { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.move-target { display: none; position: relative; }
+.choosing-position .move-target { display: block; }
+.move-hint { color: var(--muted); font-size: .8125rem; margin: -4px 0 13px; }
+.continue-section { margin-top: 30px; scroll-margin-top: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .card-overlay { position: absolute; right: 6px; bottom: 6px; font-size: .6875rem; background: #171717eb; color: #fff; border-radius: 4px; padding: 1px 4px; font-weight: 650; }
-.card-details { display: flex; align-items: flex-start; gap: 8px; padding-top: 8px; }
-.avatar { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--subtle); font-size: .62rem; font-weight: 750; }
-.card-copy { min-width: 0; }
+.card-details { padding-top: 8px; }
 .card h4, .card p { margin: 0; overflow-wrap: anywhere; }
 .card h4 { font-size: .875rem; font-weight: 680; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .icons-grid h4 { min-height: 2.7em; }
@@ -117,14 +118,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .creator-showcase p, .footer-inner > span { color: var(--muted); font-size: .875rem; }
 .creator-showcase p { margin: 5px 0 0; }
 .site-footer { border-top: 1px solid var(--line); }
-.footer-inner .brand-mark { width: 18px; height: 18px; }
+.footer-inner .brand-mark { width: 35px; height: 32px; }
 .footer-inner .brand-wordmark { font-size: 18px; }
 
 @media (max-width: 1000px) {
   .shell { width: calc(100% - 44px); }
   .workspace { grid-template-columns: 198px minmax(0, 1fr); }
-  .roblox-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .shorts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roblox-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
@@ -149,8 +149,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
   .view-switch .icon { display: none; }
   .feed-grid, .roblox-grid, .shorts-grid { gap: 12px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .icons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card-details { gap: 5px; }
-  .avatar { width: 19px; height: 19px; font-size: .55rem; }
+  .card-actions button, .move-target { min-height: 30px; }
   .creator-showcase { padding: 34px 0; }
   .footer-inner > span { text-align: right; }
 }

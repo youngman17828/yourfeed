@@ -2,7 +2,7 @@
 
 const platforms = {
   youtube: {
-    name: "YouTube preview", titleLabel: "Video title", title: "Your video title",
+    label: "YouTube", name: "YouTube preview", titleLabel: "Video title", title: "Your video title",
     creator: true, description: "Long-form feed · 16:9 thumbnails",
     layouts: [["Desktop", "desktop"], ["Mobile", "mobile"]],
     headings: ["Home feed", "Mobile home feed"],
@@ -23,7 +23,7 @@ const platforms = {
     ],
   },
   shorts: {
-    name: "YouTube Shorts preview", titleLabel: "Short title", title: "Your Short title",
+    label: "Shorts", name: "YouTube Shorts preview", titleLabel: "Short title", title: "Your Short title",
     description: "Shorts grid · 9:16 thumbnails",
     layouts: [["Desktop", "desktop"], ["Mobile", "mobile"]],
     headings: ["Shorts shelf", "Mobile Shorts grid"],
@@ -40,20 +40,54 @@ const platforms = {
     ],
   },
   roblox: {
-    name: "Roblox preview", titleLabel: "Experience title", title: "Your experience",
+    label: "Roblox", name: "Roblox preview", titleLabel: "Experience title", title: "Your experience",
     layouts: [["Home tile", "grid"], ["Small icon", "square"]],
-    headings: ["Recommendations", "Recently played"],
-    samples: [
-      { title: "Lava Leap", art: "Lava Leap", stats: "93% liked · 2.4K playing" },
-      { title: "Skybound Islands", art: "Skybound", stats: "88% liked · 580 playing" },
-      { title: "Neon Outpost", art: "Neon Outpost", stats: "96% liked · 9.1K playing" },
-      { title: "Blockside Rally", art: "Rally", stats: "91% liked · 1.2K playing" },
-      { title: "Moonrise Market", art: "Moonrise", stats: "89% liked · 620 playing" },
-      { title: "Cloud Castle", art: "Cloud Castle", stats: "94% liked · 320 playing" },
-      { title: "The Lost Arcade", art: "Lost Arcade", stats: "92% liked · 910 playing" },
-    ],
+    headings: ["Recommended for You"],
   },
 };
+
+const robloxTiles = [
+  ["bee-swarm", "Bee Swarm Simulator", 96, "55K"],
+  ["throw-food", "Throw Food For Animals", 94, "67K"],
+  ["twenty-one", "Twenty One", 93, "312"],
+  ["draw-me", "Draw Me!", 87, "2.3K"],
+  ["fisch", "Fisch", 91, "62K"],
+  ["merge-mine", "Merge and Mine!", 92, "2.6K"],
+  ["guts-blackpowder", "Guts & Blackpowder", 94, "7K"],
+  ["feral", "FERAL", 83, "14K"],
+  ["fallen-survival", "Fallen Survival", 85, "1K"],
+  ["kontra", "Kontra", 81, "696"],
+  ["adopt-me", "Adopt Me!", 86, "531K"],
+  ["custom-minigames", "Custom Minigames", 69, "235"],
+  ["solo-outfits", "R6 Solo Outfits", 92, "18"],
+  ["restaurant-tycoon", "Restaurant Tycoon 3", 95, "5K"],
+  ["jujutsu", "Jujutsu Shenanigans", 86, "94K"],
+  ["name-them-all", "Name Them All", 81, "8.9K"],
+  ["tower-defense", "Tower Defense Simulator", 94, "13K"],
+  ["build-a-car", "Build a Car to Go Far", 86, "4.1K"],
+  ["typeflo", "typeflo.", 95, "39"],
+  ["fling-things", "Fling Things and People", 80, "18K"],
+  ["sale-hangout", "Sale Hangout", 86, "174"],
+  ["neighbors", "Neighbors", 90, "8.2K"],
+  ["flex-music", "flex your music", 79, "350"],
+  ["tower-obby", "Vex’s Difficulty Towers", 67, "1.3K"],
+  ["niche-outfits", "Niche Archive Outfit Ideas", 82, "9"],
+  ["grunge-outfits", "Alternative Grunge Outfits", 89, "7"],
+  ["vanta-duo", "Vanta Duo", 81, "14"],
+  ["food-baddies", "Throw Food For Baddies", 95, "2.9K"],
+];
+
+const robloxIcons = [
+  ["bloxstrike", "BloxStrike", 94, "5.9K"],
+  ["neighbors-icon", "Neighbors", 87, "4.2K"],
+  ["lana-obby", "Lana Del Rey Obby", 93, "0"],
+  ["battlegrounds", "The Strongest Battlegrounds", 83, "37.4K"],
+  ["rochess", "RoChess!", 74, "6.3K"],
+  ["blade-ball", "Blade Ball", 93, "13.3K"],
+  ["da-hood", "Da Hood", 70, "2.7K"],
+  ["mic-up", "MIC UP 18+", 88, "1.3K"],
+  ["down-river", "100 Miles Down the River", 95, "34.9K"],
+];
 
 function pickSamples(samples, count) {
   const pool = [...samples];
@@ -64,10 +98,17 @@ function pickSamples(samples, count) {
   return pool.slice(0, count);
 }
 
-const sessionSamples = {
-  youtube: pickSamples(platforms.youtube.samples, 5),
-  shorts: pickSamples(platforms.shorts.samples, 5),
-  roblox: platforms.roblox.samples,
+function robloxSamples(samples, count) {
+  return pickSamples(samples, count).map(([file, title, rating, players]) => ({
+    title, stats: `${rating}% liked · ${players} playing`, image: `./assets/samples/roblox/${file}.jpg`,
+  }));
+}
+
+const feedOrder = {
+  youtube: [null, ...pickSamples(platforms.youtube.samples, 5)],
+  shorts: [null, ...pickSamples(platforms.shorts.samples, 3)],
+  roblox: [null, ...robloxSamples(robloxTiles, 11)],
+  continue: [null, ...robloxSamples(robloxIcons, 7)],
 };
 
 const platformButtons = [...document.querySelectorAll("[data-platform]")];
@@ -83,6 +124,10 @@ const titleInput = document.querySelector("#item-title");
 const creatorInput = document.querySelector("#creator-name");
 const feed = document.querySelector("#feed-grid");
 const frame = document.querySelector("#preview-frame");
+const continueSection = document.querySelector("#continue-section");
+const continueGrid = document.querySelector("#continue-grid");
+const moveHint = document.querySelector("#move-hint");
+const moveStatus = document.querySelector("#move-status");
 const cardTemplate = document.querySelector("#card-template");
 const drafts = {};
 const defaultDevice = matchMedia("(max-width: 720px)").matches ? 1 : 0;
@@ -90,6 +135,8 @@ const views = { youtube: defaultDevice, shorts: defaultDevice, roblox: 0 };
 let platform = "youtube";
 let image = null;
 let imageRequest = 0;
+let movingGrid = null;
+let draggedCard = null;
 
 function setTheme(theme) {
   if (theme === "system") {
@@ -112,40 +159,57 @@ let savedTheme = "system";
 try { savedTheme = localStorage.getItem("thumbcheck-theme") || "system"; } catch { /* Use the system theme. */ }
 setTheme(["light", "dark"].includes(savedTheme) ? savedTheme : "system");
 
-function cardFor(data, index) {
+function cardFor(data, isUser) {
   const card = cardTemplate.content.firstElementChild.cloneNode(true);
   const thumbnail = card.querySelector(".thumbnail");
   const photo = card.querySelector("img");
-  const caption = card.querySelector(".art-caption");
   const overlay = card.querySelector(".card-overlay");
-  const avatar = card.querySelector(".avatar");
   const author = card.querySelector(".card-author");
-  const imageSource = index === 0 ? image?.url : data.image;
-
-  if (!imageSource) photo.remove();
-  caption.hidden = Boolean(imageSource) || index === 0;
+  const imageSource = isUser ? image?.url : data.image;
+  card.classList.toggle("your-card", isUser);
   if (imageSource) {
     photo.src = imageSource;
-    photo.alt = index === 0 ? "Your thumbnail" : "";
-    photo.loading = index > 2 ? "lazy" : "eager";
-  } else if (index === 0) {
+    photo.alt = isUser ? "Your thumbnail" : "";
+    photo.loading = isUser ? "eager" : "lazy";
+  } else {
+    photo.remove();
     thumbnail.classList.add("empty");
+  }
+
+  if (isUser) {
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = "Add image";
+    button.textContent = image ? "Replace" : "Add image";
+    if (image) button.setAttribute("aria-label", "Replace thumbnail");
     button.addEventListener("click", () => imageInput.click());
-    thumbnail.append(button);
-  } else {
-    thumbnail.classList.add("placeholder");
-    thumbnail.dataset.art = ((index - 1) % 5) + 1;
-    caption.textContent = data.art;
+    actions.append(button);
+    if (image) {
+      thumbnail.draggable = true;
+      const moveButton = document.createElement("button");
+      moveButton.type = "button";
+      moveButton.className = "move-button";
+      moveButton.textContent = "Move";
+      moveButton.setAttribute("aria-pressed", "false");
+      moveButton.addEventListener("click", () => toggleMove(card.parentElement));
+      actions.append(moveButton);
+    }
+    thumbnail.append(actions);
+  } else if (image) {
+    const target = document.createElement("button");
+    target.type = "button";
+    target.className = "move-target";
+    target.textContent = "Move here";
+    target.setAttribute("aria-label", `Move thumbnail to the position of ${data.title}`);
+    target.addEventListener("click", () => swapCards(card.parentElement, card, true));
+    thumbnail.append(target);
   }
 
   overlay.textContent = data.duration || "";
-  overlay.hidden = !data.duration || (!imageSource && index === 0);
+  overlay.hidden = !data.duration || !imageSource;
   author.textContent = data.author || "";
   author.hidden = !data.author;
-  avatar.hidden = !data.author;
   card.querySelector(".card-stats").textContent = data.stats;
   card.querySelector("h4").textContent = data.title;
   return card;
@@ -154,19 +218,22 @@ function cardFor(data, index) {
 function updateDraft() {
   const title = titleInput.value.trim() || platforms[platform].title;
   const creator = creatorInput.value.trim() || "Your channel";
-  const first = feed.firstElementChild;
-  first.querySelector("h4").textContent = title;
-  if (platform === "youtube") {
-    first.querySelector(".card-author").textContent = creator;
-    first.querySelector(".avatar").textContent = Array.from(creator)[0].toUpperCase();
+  for (const card of frame.querySelectorAll(".your-card")) {
+    card.querySelector("h4").textContent = title;
+    if (platform === "youtube") card.querySelector(".card-author").textContent = creator;
   }
+}
+
+function paintFeed(grid, key, userCard) {
+  grid.dataset.feed = key;
+  grid.replaceChildren(...feedOrder[key].map((sample) => cardFor(sample || userCard, !sample)));
 }
 
 function render() {
   const config = platforms[platform];
   const view = views[platform];
-  const mobile = platform !== "roblox" && view === 1;
-  const icon = platform === "roblox" && view === 1;
+  const roblox = platform === "roblox";
+  const mobile = !roblox && view === 1;
   const userCard = {
     title: config.title,
     author: config.creator ? "Your channel" : "",
@@ -174,6 +241,8 @@ function render() {
     duration: config.creator ? "10:24" : "",
   };
 
+  stopMoving();
+  document.title = `Your Feed - ${config.label}`;
   for (const button of platformButtons) button.setAttribute("aria-pressed", button.dataset.platform === platform);
   for (const [index, button] of viewButtons.entries()) {
     const [label, symbol] = config.layouts[index];
@@ -183,20 +252,128 @@ function render() {
   }
 
   document.querySelector("#preview-title").textContent = config.name;
-  document.querySelector("#preview-detail").textContent = config.description || (icon ? "Small game icons · 1:1" : "Homepage recommendations · 16:9 tiles");
-  document.querySelector("#feed-title").textContent = config.headings[view];
+  document.querySelector("#preview-detail").textContent = config.description || "Homepage tiles · 16:9 and square icons";
+  document.querySelector("#feed-title").textContent = config.headings[roblox ? 0 : view];
   document.querySelector("#title-label").textContent = config.titleLabel;
   document.querySelector("#creator-field").hidden = !config.creator;
   frame.classList.toggle("mobile", mobile);
-  const formatClass = { youtube: "", shorts: "shorts-grid", roblox: icon ? "icons-grid" : "roblox-grid" }[platform];
-  feed.className = "feed-grid " + formatClass;
-  feed.replaceChildren(...[userCard, ...sessionSamples[platform]].map((data, index) => {
-    const card = cardFor(data, index);
-    if (data.author) card.querySelector(".avatar").textContent = Array.from(data.author)[0];
-    return card;
-  }));
+  feed.className = `feed-grid ${platform}-grid`;
+  paintFeed(feed, platform, userCard);
+  continueSection.hidden = !roblox;
+  if (roblox) paintFeed(continueGrid, "continue", userCard);
+  else continueGrid.replaceChildren();
+  moveHint.hidden = !image;
   updateDraft();
 }
+
+function stopMoving(restoreFocus = false) {
+  if (!movingGrid) return;
+  const button = movingGrid.querySelector(".move-button");
+  movingGrid.classList.remove("choosing-position");
+  button?.setAttribute("aria-pressed", "false");
+  movingGrid = null;
+  if (restoreFocus) button?.focus();
+}
+
+function toggleMove(grid) {
+  if (movingGrid === grid) {
+    stopMoving(true);
+    return;
+  }
+  stopMoving();
+  movingGrid = grid;
+  grid.classList.add("choosing-position");
+  grid.querySelector(".move-button").setAttribute("aria-pressed", "true");
+  grid.querySelector(".move-target").focus({ preventScroll: true });
+  moveStatus.textContent = "Choose a card to swap positions. Press Escape to cancel.";
+}
+
+function placeThumbnail(key, targetIndex) {
+  const order = feedOrder[key];
+  const currentIndex = order.indexOf(null);
+  [order[currentIndex], order[targetIndex]] = [order[targetIndex], order[currentIndex]];
+  return currentIndex;
+}
+
+function swapCards(grid, target, restoreFocus = false) {
+  const cards = [...grid.children];
+  const current = grid.querySelector(".your-card");
+  if (target === current) return;
+  const targetIndex = cards.indexOf(target);
+  const currentIndex = placeThumbnail(grid.dataset.feed, targetIndex);
+  const moved = [current, target];
+  for (const card of moved) card.getAnimations().forEach((animation) => animation.cancel());
+  const previous = moved.map((card) => card.getBoundingClientRect());
+  [cards[currentIndex], cards[targetIndex]] = [cards[targetIndex], cards[currentIndex]];
+  grid.replaceChildren(...cards);
+  stopMoving(restoreFocus);
+  moveStatus.textContent = `Thumbnail moved to position ${targetIndex + 1}.`;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const [index, card] of moved.entries()) {
+    const next = card.getBoundingClientRect();
+    const x = previous[index].left - next.left;
+    const y = previous[index].top - next.top;
+    card.animate({ transform: [`translate(${x}px, ${y}px)`, "translate(0, 0)"] }, {
+      duration: 250, easing: "cubic-bezier(.2,.8,.2,1)",
+    });
+  }
+}
+
+function fromCard(event) {
+  return event.target.closest(".feed-grid > .card");
+}
+
+function clearDrag() {
+  draggedCard?.classList.remove("drag-source");
+  frame.querySelector(".drop-target")?.classList.remove("drop-target");
+  draggedCard = null;
+}
+
+frame.addEventListener("dragstart", (event) => {
+  const card = fromCard(event);
+  if (!image || !card?.classList.contains("your-card")) return;
+  stopMoving();
+  draggedCard = card;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", "Your Feed thumbnail");
+  card.classList.add("drag-source");
+});
+
+frame.addEventListener("dragover", (event) => {
+  const target = fromCard(event);
+  if (!target || (!draggedCard && !event.dataTransfer.types.includes("Files"))) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = draggedCard ? "move" : "copy";
+  const previous = frame.querySelector(".drop-target");
+  if (previous !== target) previous?.classList.remove("drop-target");
+  if (!draggedCard || !target.classList.contains("your-card")) target.classList.add("drop-target");
+});
+
+frame.addEventListener("dragleave", (event) => {
+  const target = fromCard(event);
+  if (target && !target.contains(event.relatedTarget)) target.classList.remove("drop-target");
+});
+
+frame.addEventListener("drop", (event) => {
+  const target = fromCard(event);
+  if (!target || (!draggedCard && !event.dataTransfer.types.includes("Files"))) return;
+  event.preventDefault();
+  const grid = target.parentElement;
+  if (draggedCard) {
+    swapCards(grid, target);
+  } else {
+    loadImage(event.dataTransfer.files[0], grid.dataset.feed, [...grid.children].indexOf(target));
+  }
+  clearDrag();
+});
+
+document.addEventListener("dragend", clearDrag);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && movingGrid) {
+    stopMoving(true);
+    moveStatus.textContent = "Move canceled.";
+  }
+});
 
 function showImageFeedback(message) {
   imageFeedback.textContent = message;
@@ -211,7 +388,7 @@ function updateImageControls() {
   render();
 }
 
-async function loadImage(file) {
+async function loadImage(file, key, targetIndex) {
   if (!file) return;
   const request = ++imageRequest;
   const url = URL.createObjectURL(file);
@@ -231,6 +408,7 @@ async function loadImage(file) {
   }
   if (image) URL.revokeObjectURL(image.url);
   image = { url, name: file.name };
+  if (key) placeThumbnail(key, targetIndex);
   updateImageControls();
 }
 
@@ -273,6 +451,14 @@ for (const button of platformButtons) {
 for (const button of viewButtons) {
   button.addEventListener("click", () => {
     views[platform] = Number(button.dataset.view);
+    if (platform === "roblox") {
+      for (const option of viewButtons) option.setAttribute("aria-pressed", option === button);
+      (views.roblox ? continueSection : frame).scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+      return;
+    }
     render();
   });
 }
