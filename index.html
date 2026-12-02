@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Preview your thumbnails in desktop and mobile YouTube feeds, Shorts, and Roblox game listings.">
+  <title>Your Feed — Thumbnail tester</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="brand-symbol" viewBox="0 0 32 32">
+      <path d="M3 11a8 8 0 0 1 8-8h18v6a8 8 0 0 1-8 8H3Z"/>
+      <path d="M3 21h16a6 6 0 0 1-6 6H3Z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+    <symbol id="shorts" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="m11 9 4 3-4 3z"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path d="m6 3 15 3-3 15-15-3z"/><path d="m11 10 3 .6-.6 3-3-.6z"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="mobile" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-12 0v11m6-11v11"/></symbol>
+    <symbol id="square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15.1A8.4 8.4 0 0 1 9 4a8.6 8.6 0 1 0 11 11.1Z"/></symbol>
+    <symbol id="system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Your Feed home">
+        <span class="brand-wordmark">Your<br>Feed</span>
+        <svg class="brand-mark" aria-hidden="true"><use href="#brand-symbol"/></svg>
+      </a>
+      <div class="theme-switch" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light" aria-label="Light theme" title="Light theme"><svg class="icon"><use href="#sun"/></svg></button>
+        <button type="button" data-theme-choice="system" aria-label="System theme" title="System theme"><svg class="icon"><use href="#system"/></svg></button>
+        <button type="button" data-theme-choice="dark" aria-label="Dark theme" title="Dark theme"><svg class="icon"><use href="#moon"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">See it before <em>you post it.</em></h1>
+      <p>Test your thumbnail in YouTube and Roblox previews before it goes live.</p>
+      <a class="start-link" href="#tester">Jump to tester <svg class="icon"><use href="#arrow"/></svg></a>
+    </section>
+
+    <section id="tester" class="workspace" aria-label="Thumbnail tester">
+      <aside class="sidebar">
+        <nav class="platforms" aria-label="Preview platforms">
+          <h2>Platforms</h2>
+          <button type="button" data-platform="youtube"><svg class="icon"><use href="#play"/></svg>YouTube</button>
+          <button type="button" class="nested" data-platform="shorts"><svg class="icon"><use href="#shorts"/></svg>Shorts</button>
+          <button type="button" data-platform="roblox"><svg class="icon"><use href="#game"/></svg>Roblox</button>
+        </nav>
+        <div class="editor">
+          <div class="editor-heading"><h2>Your thumbnail</h2><button id="clear-image" class="text-button" type="button" hidden>Remove</button></div>
+          <div class="upload-area" id="drop-zone">
+            <input id="image-input" type="file" accept="image/*" aria-label="Choose a thumbnail image" aria-describedby="image-description image-feedback">
+            <svg class="icon upload-icon"><use href="#upload"/></svg>
+            <strong id="image-action">Choose an image</strong>
+            <span id="image-description">or drag it here</span>
+          </div>
+          <p id="image-feedback" role="status" hidden></p>
+          <div class="title-field">
+            <label for="item-title" id="title-label">Video title</label>
+            <input id="item-title" class="text-input" type="text" maxlength="120" placeholder="Add a title">
+          </div>
+          <div class="creator-field" id="creator-field">
+            <label for="creator-name">Channel name</label>
+            <input id="creator-name" class="text-input" type="text" maxlength="60" placeholder="Your channel">
+          </div>
+          <p class="privacy"><svg class="icon"><use href="#lock"/></svg>Images stay on your device.</p>
+        </div>
+      </aside>
+
+      <div class="preview-pane">
+        <header class="preview-toolbar">
+          <div><h2 id="preview-title">YouTube preview</h2><p id="preview-detail"></p></div>
+          <div id="view-switch" class="view-switch" role="group" aria-label="Preview layout">
+            <button type="button" data-view="0"><svg class="icon"><use href="#desktop"/></svg><span>Desktop</span></button>
+            <button type="button" data-view="1"><svg class="icon"><use href="#mobile"/></svg><span>Mobile</span></button>
+          </div>
+        </header>
+        <div class="preview-content">
+          <div class="preview-frame" id="preview-frame">
+            <div class="feed-heading"><h3 id="feed-title">Home feed</h3><span>Sample feed</span></div>
+            <div class="feed-grid" id="feed-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="creator-showcase" aria-labelledby="showcase-title">
+      <h2 id="showcase-title">Creator showcase</h2>
+      <p>Creator spotlights coming soon.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="./" aria-label="Your Feed home">
+        <span class="brand-wordmark">Your<br>Feed</span>
+        <svg class="brand-mark" aria-hidden="true"><use href="#brand-symbol"/></svg>
+      </a>
+      <span>Independent preview tool for creators.</span>
+    </div>
+  </footer>
+
+  <template id="card-template">
+    <article class="card">
+      <div class="thumbnail"><img alt=""><span class="art-caption"></span><span class="card-overlay"></span></div>
+      <div class="card-details">
+        <span class="avatar" aria-hidden="true"></span>
+        <div class="card-copy"><h4></h4><p class="card-author"></p><p class="card-stats"></p></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
