@@ -4,7 +4,6 @@ const platforms = {
   youtube: {
     label: "YouTube", name: "YouTube preview", titleLabel: "Video title", title: "Your video title",
     creator: true, description: "Long-form feed · 16:9 thumbnails",
-    layouts: [["Desktop", "desktop"], ["Mobile", "mobile"]],
     headings: ["Home feed", "Mobile home feed"],
     samples: [
       { title: "How to never procrastinate", author: "Henry Grey Earls", stats: "3.9M views", image: "./assets/samples/procrastination.jpg" },
@@ -25,7 +24,6 @@ const platforms = {
   shorts: {
     label: "Shorts", name: "YouTube Shorts preview", titleLabel: "Short title", title: "Your Short title",
     description: "Shorts grid · 9:16 thumbnails",
-    layouts: [["Desktop", "desktop"], ["Mobile", "mobile"]],
     headings: ["Shorts shelf", "Mobile Shorts grid"],
     samples: [
       { title: "MrBeast's Best Advice For New YouTube Creators", stats: "18M views", image: "./assets/samples/creator-advice.jpg" },
@@ -41,7 +39,6 @@ const platforms = {
   },
   roblox: {
     label: "Roblox", name: "Roblox preview", titleLabel: "Experience title", title: "Your experience",
-    layouts: [["Home tile", "grid"], ["Small icon", "square"]],
     headings: ["Recommended for You"],
   },
 };
@@ -114,16 +111,17 @@ const feedOrder = {
 const platformButtons = [...document.querySelectorAll("[data-platform]")];
 const viewButtons = [...document.querySelectorAll("[data-view]")];
 const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
-const imageInput = document.querySelector("#image-input");
-const imageAction = document.querySelector("#image-action");
-const imageDescription = document.querySelector("#image-description");
-const imageFeedback = document.querySelector("#image-feedback");
-const dropZone = document.querySelector("#drop-zone");
-const clearImage = document.querySelector("#clear-image");
+const uploads = {
+  image: { choose: "Choose an image", empty: "" },
+  icon: { choose: "Choose a game icon", empty: "Uses your thumbnail until you add an icon." },
+};
 const titleInput = document.querySelector("#item-title");
 const creatorInput = document.querySelector("#creator-name");
 const feed = document.querySelector("#feed-grid");
 const frame = document.querySelector("#preview-frame");
+const previewScreen = document.querySelector("#preview-screen");
+const phoneAppbar = document.querySelector("#phone-appbar");
+const gameIconField = document.querySelector("#game-icon-field");
 const continueSection = document.querySelector("#continue-section");
 const continueGrid = document.querySelector("#continue-grid");
 const moveHint = document.querySelector("#move-hint");
@@ -131,10 +129,8 @@ const moveStatus = document.querySelector("#move-status");
 const cardTemplate = document.querySelector("#card-template");
 const drafts = {};
 const defaultDevice = matchMedia("(max-width: 720px)").matches ? 1 : 0;
-const views = { youtube: defaultDevice, shorts: defaultDevice, roblox: 0 };
+const views = { youtube: defaultDevice, shorts: defaultDevice, roblox: defaultDevice };
 let platform = "youtube";
-let image = null;
-let imageRequest = 0;
 let movingGrid = null;
 let draggedCard = null;
 
@@ -159,17 +155,20 @@ let savedTheme = "system";
 try { savedTheme = localStorage.getItem("thumbcheck-theme") || "system"; } catch { /* Use the system theme. */ }
 setTheme(["light", "dark"].includes(savedTheme) ? savedTheme : "system");
 
-function cardFor(data, isUser) {
+function cardFor(data, isUser, key) {
   const card = cardTemplate.content.firstElementChild.cloneNode(true);
   const thumbnail = card.querySelector(".thumbnail");
   const photo = card.querySelector("img");
   const overlay = card.querySelector(".card-overlay");
   const author = card.querySelector(".card-author");
-  const imageSource = isUser ? image?.url : data.image;
+  const isIcon = key === "continue";
+  const slot = isIcon ? uploads.icon : uploads.image;
+  const userImage = slot.file || uploads.image.file;
+  const imageSource = isUser ? userImage?.url : data.image;
   card.classList.toggle("your-card", isUser);
   if (imageSource) {
     photo.src = imageSource;
-    photo.alt = isUser ? "Your thumbnail" : "";
+    photo.alt = isUser ? (isIcon ? "Your game icon preview" : "Your thumbnail") : "";
     photo.loading = isUser ? "eager" : "lazy";
   } else {
     photo.remove();
@@ -181,12 +180,23 @@ function cardFor(data, isUser) {
     actions.className = "card-actions";
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = image ? "Replace" : "Add image";
-    if (image) button.setAttribute("aria-label", "Replace thumbnail");
-    button.addEventListener("click", () => imageInput.click());
+    button.textContent = userImage ? "Replace" : (isIcon ? "Add icon" : "Add image");
+    if (userImage) button.setAttribute("aria-label", isIcon ? "Replace game icon" : "Replace thumbnail");
+    button.addEventListener("click", () => slot.input.click());
     actions.append(button);
-    if (image) {
+    if (userImage) {
       thumbnail.draggable = true;
+      const menu = document.createElement("button");
+      menu.type = "button";
+      menu.className = "card-menu";
+      menu.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#more"/></svg>';
+      menu.setAttribute("aria-label", "Image controls");
+      menu.setAttribute("aria-expanded", "false");
+      menu.addEventListener("click", () => {
+        const open = thumbnail.classList.toggle("show-actions");
+        menu.setAttribute("aria-expanded", open);
+      });
+      thumbnail.append(menu);
       const moveButton = document.createElement("button");
       moveButton.type = "button";
       moveButton.className = "move-button";
@@ -196,7 +206,7 @@ function cardFor(data, isUser) {
       actions.append(moveButton);
     }
     thumbnail.append(actions);
-  } else if (image) {
+  } else if (userImage) {
     const target = document.createElement("button");
     target.type = "button";
     target.className = "move-target";
@@ -226,14 +236,14 @@ function updateDraft() {
 
 function paintFeed(grid, key, userCard) {
   grid.dataset.feed = key;
-  grid.replaceChildren(...feedOrder[key].map((sample) => cardFor(sample || userCard, !sample)));
+  grid.replaceChildren(...feedOrder[key].map((sample) => cardFor(sample || userCard, !sample, key)));
 }
 
 function render() {
   const config = platforms[platform];
   const view = views[platform];
   const roblox = platform === "roblox";
-  const mobile = !roblox && view === 1;
+  const mobile = view === 1;
   const userCard = {
     title: config.title,
     author: config.creator ? "Your channel" : "",
@@ -244,25 +254,28 @@ function render() {
   stopMoving();
   document.title = `Your Feed - ${config.label}`;
   for (const button of platformButtons) button.setAttribute("aria-pressed", button.dataset.platform === platform);
-  for (const [index, button] of viewButtons.entries()) {
-    const [label, symbol] = config.layouts[index];
-    button.querySelector("span").textContent = label;
-    button.querySelector("use").setAttribute("href", "#" + symbol);
-    button.setAttribute("aria-pressed", view === index);
-  }
+  for (const [index, button] of viewButtons.entries()) button.setAttribute("aria-pressed", view === index);
 
   document.querySelector("#preview-title").textContent = config.name;
+  const platformIcon = `./assets/icons/${platform}.png`;
+  document.querySelector("#preview-icon").src = platformIcon;
+  document.querySelector("#phone-icon").src = platformIcon;
+  document.querySelector("#phone-label").textContent = config.label;
   document.querySelector("#preview-detail").textContent = config.description || "Homepage tiles · 16:9 and square icons";
   document.querySelector("#feed-title").textContent = config.headings[roblox ? 0 : view];
   document.querySelector("#title-label").textContent = config.titleLabel;
   document.querySelector("#creator-field").hidden = !config.creator;
+  gameIconField.hidden = !roblox;
   frame.classList.toggle("mobile", mobile);
+  phoneAppbar.hidden = !mobile;
+  if (mobile) previewScreen.setAttribute("tabindex", "0");
+  else previewScreen.removeAttribute("tabindex");
   feed.className = `feed-grid ${platform}-grid`;
   paintFeed(feed, platform, userCard);
   continueSection.hidden = !roblox;
   if (roblox) paintFeed(continueGrid, "continue", userCard);
   else continueGrid.replaceChildren();
-  moveHint.hidden = !image;
+  moveHint.hidden = !uploads.image.file && !(roblox && uploads.icon.file);
   updateDraft();
 }
 
@@ -331,7 +344,7 @@ function clearDrag() {
 
 frame.addEventListener("dragstart", (event) => {
   const card = fromCard(event);
-  if (!image || !card?.classList.contains("your-card")) return;
+  if (!card?.classList.contains("your-card") || !card.querySelector(".thumbnail").draggable) return;
   stopMoving();
   draggedCard = card;
   event.dataTransfer.effectAllowed = "move";
@@ -339,9 +352,13 @@ frame.addEventListener("dragstart", (event) => {
   card.classList.add("drag-source");
 });
 
+function canDrop(event, target) {
+  return target && (draggedCard ? draggedCard.parentElement === target.parentElement : event.dataTransfer.types.includes("Files"));
+}
+
 frame.addEventListener("dragover", (event) => {
   const target = fromCard(event);
-  if (!target || (!draggedCard && !event.dataTransfer.types.includes("Files"))) return;
+  if (!canDrop(event, target)) return;
   event.preventDefault();
   event.dataTransfer.dropEffect = draggedCard ? "move" : "copy";
   const previous = frame.querySelector(".drop-target");
@@ -356,13 +373,14 @@ frame.addEventListener("dragleave", (event) => {
 
 frame.addEventListener("drop", (event) => {
   const target = fromCard(event);
-  if (!target || (!draggedCard && !event.dataTransfer.types.includes("Files"))) return;
+  if (!canDrop(event, target)) return;
   event.preventDefault();
   const grid = target.parentElement;
   if (draggedCard) {
     swapCards(grid, target);
   } else {
-    loadImage(event.dataTransfer.files[0], grid.dataset.feed, [...grid.children].indexOf(target));
+    const key = grid.dataset.feed;
+    loadImage(uploads[key === "continue" ? "icon" : "image"], event.dataTransfer.files[0], key, [...grid.children].indexOf(target));
   }
   clearDrag();
 });
@@ -375,22 +393,21 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function showImageFeedback(message) {
-  imageFeedback.textContent = message;
-  imageFeedback.hidden = !message;
+function showImageFeedback(slot, message) {
+  slot.feedback.textContent = message;
+  slot.feedback.hidden = !message;
 }
 
-function updateImageControls() {
-  imageAction.textContent = image ? "Replace image" : "Choose an image";
-  imageDescription.textContent = "or drag it here";
-  clearImage.hidden = !image;
-  showImageFeedback(image?.name || "");
+function updateImageControls(slot) {
+  slot.action.textContent = slot.file ? (slot === uploads.icon ? "Replace game icon" : "Replace image") : slot.choose;
+  slot.clear.hidden = !slot.file;
+  showImageFeedback(slot, slot.file?.name || slot.empty);
   render();
 }
 
-async function loadImage(file, key, targetIndex) {
+async function loadImage(slot, file, key, targetIndex) {
   if (!file) return;
-  const request = ++imageRequest;
+  const request = ++slot.request;
   const url = URL.createObjectURL(file);
   const candidate = new Image();
   candidate.src = url;
@@ -398,52 +415,62 @@ async function loadImage(file, key, targetIndex) {
     await candidate.decode();
   } catch {
     URL.revokeObjectURL(url);
-    if (request === imageRequest) showImageFeedback("This file couldn’t be opened. Try a JPG, PNG, GIF or WebP.");
+    if (request === slot.request) showImageFeedback(slot, "This file couldn’t be opened. Try a JPG, PNG, GIF or WebP.");
     return;
   }
 
-  if (request !== imageRequest) {
+  if (request !== slot.request) {
     URL.revokeObjectURL(url);
     return;
   }
-  if (image) URL.revokeObjectURL(image.url);
-  image = { url, name: file.name };
+  if (slot.file) URL.revokeObjectURL(slot.file.url);
+  slot.file = { url, name: file.name };
   if (key) placeThumbnail(key, targetIndex);
-  updateImageControls();
+  updateImageControls(slot);
 }
 
-imageInput.addEventListener("change", () => {
-  loadImage(imageInput.files[0]);
-  imageInput.value = "";
-});
+for (const [name, slot] of Object.entries(uploads)) {
+  slot.input = document.querySelector(`#${name}-input`);
+  slot.action = document.querySelector(`#${name}-action`);
+  slot.feedback = document.querySelector(`#${name}-feedback`);
+  slot.clear = document.querySelector(`#clear-${name}`);
+  slot.file = null;
+  slot.request = 0;
+  const zone = slot.input.parentElement;
 
-dropZone.addEventListener("dragover", (event) => {
-  event.preventDefault();
-  event.dataTransfer.dropEffect = "copy";
-  dropZone.classList.add("dragging");
-});
-dropZone.addEventListener("dragleave", (event) => {
-  if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("dragging");
-});
-dropZone.addEventListener("drop", (event) => {
-  event.preventDefault();
-  dropZone.classList.remove("dragging");
-  loadImage(event.dataTransfer.files[0]);
-});
-
-clearImage.addEventListener("click", () => {
-  imageRequest++;
-  URL.revokeObjectURL(image.url);
-  image = null;
-  updateImageControls();
-  imageInput.focus();
-});
+  slot.input.addEventListener("change", () => {
+    loadImage(slot, slot.input.files[0]);
+    slot.input.value = "";
+  });
+  zone.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    zone.classList.add("dragging");
+  });
+  zone.addEventListener("dragleave", (event) => {
+    if (!zone.contains(event.relatedTarget)) zone.classList.remove("dragging");
+  });
+  zone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    zone.classList.remove("dragging");
+    loadImage(slot, event.dataTransfer.files[0]);
+  });
+  slot.clear.addEventListener("click", () => {
+    slot.request++;
+    URL.revokeObjectURL(slot.file.url);
+    slot.file = null;
+    updateImageControls(slot);
+    slot.input.focus();
+  });
+}
 
 for (const button of platformButtons) {
   button.addEventListener("click", () => {
     drafts[platform] = titleInput.value;
     platform = button.dataset.platform;
     titleInput.value = drafts[platform] || "";
+    previewScreen.scrollTop = 0;
     render();
   });
 }
@@ -451,14 +478,6 @@ for (const button of platformButtons) {
 for (const button of viewButtons) {
   button.addEventListener("click", () => {
     views[platform] = Number(button.dataset.view);
-    if (platform === "roblox") {
-      for (const option of viewButtons) option.setAttribute("aria-pressed", option === button);
-      (views.roblox ? continueSection : frame).scrollIntoView({
-        block: "start",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      });
-      return;
-    }
     render();
   });
 }

@@ -16,13 +16,8 @@
       <path d="M3 11a8 8 0 0 1 8-8h18v6a8 8 0 0 1-8 8H3Z"/>
       <path d="M3 21h16a6 6 0 0 1-6 6H3Z"/>
     </symbol>
-    <symbol id="play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
-    <symbol id="shorts" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="m11 9 4 3-4 3z"/></symbol>
-    <symbol id="game" viewBox="0 0 24 24"><path d="m6 3 15 3-3 15-15-3z"/><path d="m11 10 3 .6-.6 3-3-.6z"/></symbol>
-    <symbol id="desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
-    <symbol id="mobile" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-12 0v11m6-11v11"/></symbol>
-    <symbol id="square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="phone-status" viewBox="0 0 42 13"><path d="M2 10V8m4 2V6m4 4V3m6 2a7 7 0 0 1 10 0m-8 2a4 4 0 0 1 6 0m-4 2h2"/><rect x="30" y="3" width="10" height="7" rx="2"/><path d="M32 6.5h5m5-.5v1"/></symbol>
     <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15.1A8.4 8.4 0 0 1 9 4a8.6 8.6 0 1 0 11 11.1Z"/></symbol>
@@ -56,9 +51,9 @@
       <aside class="sidebar">
         <nav class="platforms" aria-label="Preview platforms">
           <h2>Platforms</h2>
-          <button type="button" data-platform="youtube"><svg class="icon"><use href="#play"/></svg>YouTube</button>
-          <button type="button" class="nested" data-platform="shorts"><svg class="icon"><use href="#shorts"/></svg>Shorts</button>
-          <button type="button" data-platform="roblox"><svg class="icon"><use href="#game"/></svg>Roblox</button>
+          <button type="button" data-platform="youtube"><img class="platform-icon" src="./assets/icons/youtube.png" alt="">YouTube</button>
+          <button type="button" class="nested" data-platform="shorts"><img class="platform-icon" src="./assets/icons/shorts.png" alt="">Shorts</button>
+          <button type="button" data-platform="roblox"><img class="platform-icon" src="./assets/icons/roblox.png" alt="">Roblox</button>
         </nav>
         <div class="editor">
           <div class="editor-heading"><h2>Your thumbnail</h2><button id="clear-image" class="text-button" type="button" hidden>Remove</button></div>
@@ -68,7 +63,17 @@
             <strong id="image-action">Choose an image</strong>
             <span id="image-description">or drag it here</span>
           </div>
-          <p id="image-feedback" role="status" hidden></p>
+          <p class="upload-feedback" id="image-feedback" role="status" hidden></p>
+          <section class="game-icon-field" id="game-icon-field" aria-labelledby="game-icon-title" hidden>
+            <div class="editor-heading"><h2 id="game-icon-title">Game icon</h2><button id="clear-icon" class="text-button" type="button" hidden>Remove</button></div>
+            <div class="upload-area" id="icon-drop-zone">
+              <input id="icon-input" type="file" accept="image/*" aria-label="Choose a square Roblox game icon" aria-describedby="icon-feedback">
+              <svg class="icon upload-icon"><use href="#upload"/></svg>
+              <strong id="icon-action">Choose a game icon</strong>
+              <span>Square preview in Continue</span>
+            </div>
+            <p class="upload-feedback" id="icon-feedback" role="status">Uses your thumbnail until you add an icon.</p>
+          </section>
           <div class="title-field">
             <label for="item-title" id="title-label">Video title</label>
             <input id="item-title" class="text-input" type="text" maxlength="120" placeholder="Add a title">
@@ -83,22 +88,30 @@
 
       <div class="preview-pane">
         <header class="preview-toolbar">
-          <div><h2 id="preview-title">YouTube preview</h2><p id="preview-detail"></p></div>
+          <div class="preview-label">
+            <img class="platform-icon" id="preview-icon" src="./assets/icons/youtube.png" alt="">
+            <div><h2 id="preview-title">YouTube preview</h2><p id="preview-detail"></p></div>
+          </div>
           <div id="view-switch" class="view-switch" role="group" aria-label="Preview layout">
-            <button type="button" data-view="0"><svg class="icon"><use href="#desktop"/></svg><span>Desktop</span></button>
-            <button type="button" data-view="1"><svg class="icon"><use href="#mobile"/></svg><span>Mobile</span></button>
+            <button type="button" data-view="0"><img class="device-icon" src="./assets/icons/desktop.png" alt="">Desktop</button>
+            <button type="button" data-view="1"><img class="device-icon" src="./assets/icons/mobile.png" alt="">Mobile</button>
           </div>
         </header>
         <div class="preview-content">
+          <p class="move-hint" id="move-hint" hidden>Drag your image onto another card, or use Move in the card controls.</p>
+          <p class="sr-only" id="move-status" role="status"></p>
           <div class="preview-frame" id="preview-frame">
-            <div class="feed-heading"><h3 id="feed-title">Home feed</h3><span>Sample feed</span></div>
-            <p class="move-hint" id="move-hint" hidden>Drag your thumbnail onto another card, or choose Move.</p>
-            <p class="sr-only" id="move-status" role="status"></p>
-            <div class="feed-grid" id="feed-grid"></div>
-            <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
-              <div class="feed-heading"><h3 id="continue-title">Continue</h3><span>Square game icons</span></div>
-              <div class="feed-grid icons-grid" id="continue-grid"></div>
-            </section>
+            <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span><svg class="icon"><use href="#phone-status"/></svg></div>
+            <div class="phone-appbar" id="phone-appbar" hidden><img class="platform-icon" id="phone-icon" src="./assets/icons/youtube.png" alt=""><span id="phone-label">YouTube</span></div>
+            <div class="preview-screen" id="preview-screen" role="region" aria-label="Sample feed">
+              <div class="feed-heading"><h3 id="feed-title">Home feed</h3><span>Sample feed</span></div>
+              <div class="feed-grid" id="feed-grid"></div>
+              <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
+                <div class="feed-heading"><h3 id="continue-title">Continue</h3><span>Square game icons</span></div>
+                <div class="feed-grid icons-grid" id="continue-grid"></div>
+              </section>
+            </div>
+            <div class="phone-home" aria-hidden="true"></div>
           </div>
         </div>
       </div>

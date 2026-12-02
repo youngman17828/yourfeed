@@ -8,7 +8,8 @@
   --muted: #656561;
   --inverse: #fff;
   --serif: Georgia, "Times New Roman", serif;
-  --sans: Inter, "Segoe UI", Arial, sans-serif;
+  --sans: "Segoe UI Variable Text", system-ui, sans-serif;
+  --feed-font: Roboto, Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +29,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .shell { width: min(1320px, calc(100% - 88px)); margin-inline: auto; }
 .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.platform-icon, .device-icon { display: block; width: 20px; height: 20px; object-fit: contain; flex: none; }
+.platform-icon { border-radius: 4px; }
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner, .footer-inner { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand { display: inline-flex; gap: 7px; align-items: center; text-decoration: none; }
@@ -62,41 +65,71 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .upload-area:hover, .upload-area.dragging { background: var(--subtle); border-style: solid; }
 .upload-area input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .upload-icon { margin-bottom: 4px; }
-.upload-area strong, .upload-area span, .editor label, .privacy, #image-feedback { font-size: .8125rem; }
-.upload-area span, .privacy, #image-feedback { color: var(--muted); }
-#image-feedback { margin: 8px 0 0; overflow-wrap: anywhere; }
+.upload-area strong, .upload-area span, .editor label, .privacy, .upload-feedback { font-size: .8125rem; }
+.upload-area span, .privacy, .upload-feedback { color: var(--muted); }
+.upload-feedback { margin: 8px 0 0; overflow-wrap: anywhere; }
+.game-icon-field { margin-top: 16px; }
+.game-icon-field .upload-area { min-height: 78px; }
 .editor label { display: block; font-weight: 650; margin: 12px 0 4px; }
 .text-input { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 1rem; }
 .text-input::placeholder { color: var(--muted); }
 .privacy { display: flex; align-items: center; gap: 5px; margin: 14px 0 0; }
 .privacy .icon { width: 14px; height: 14px; }
 .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 13px; padding: 15px 20px; border-bottom: 1px solid var(--line); min-height: 74px; }
+.preview-label { display: flex; gap: 10px; align-items: center; }
+.preview-label .platform-icon { width: 24px; height: 24px; }
 .preview-toolbar h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.035em; }
 .preview-toolbar p { color: var(--muted); font-size: .8125rem; margin: 4px 0 0; }
 .view-switch { flex: none; }
 .view-switch button { font-size: .8125rem; font-weight: 650; white-space: nowrap; }
-.view-switch .icon { width: 15px; height: 15px; }
+.view-switch .device-icon { width: 19px; height: 17px; }
 .preview-content { padding: 18px 20px 24px; }
-.preview-frame.mobile { max-width: 390px; margin-inline: auto; background: var(--subtle); border-radius: 15px; padding: 12px; }
+.preview-frame { font-family: var(--feed-font); }
+.phone-status, .phone-home { display: none; }
+.preview-frame.mobile {
+  display: grid;
+  grid-template-rows: 40px auto minmax(0, 1fr) 24px;
+  width: min(100%, 394px);
+  height: clamp(520px, 82svh, 754px);
+  margin: 6px auto 8px;
+  border: 7px solid #191a1c;
+  border-radius: 42px;
+  outline: 1px solid #616369;
+  background: var(--surface);
+  box-shadow: 0 15px 30px #0002;
+  overflow: hidden;
+}
+.mobile .phone-status { display: flex; align-items: center; justify-content: space-between; position: relative; padding: 0 20px; font-size: .8125rem; font-weight: 700; }
+.phone-status .icon { width: 44px; height: 15px; }
+.phone-island { position: absolute; top: 8px; left: 50%; width: 29%; max-width: 96px; height: 23px; transform: translateX(-50%); border-radius: 15px; background: #08090a; }
+.phone-appbar { display: flex; align-items: center; gap: 7px; padding: 8px 13px 10px; border-bottom: 1px solid var(--line); font-size: 1.05rem; font-weight: 750; letter-spacing: -.025em; }
+.mobile .preview-screen { overflow: auto; padding: 13px 12px 16px; scrollbar-width: thin; }
+.mobile .preview-screen:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.mobile .phone-home { display: grid; place-items: center; }
+.phone-home::after { content: ""; height: 4px; width: 33%; background: var(--ink); border-radius: 4px; }
 .feed-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 13px; }
 .feed-heading h3 { margin: 0; letter-spacing: -.025em; font-size: 1rem; }
 .feed-heading span { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
-.feed-grid { display: grid; gap: 20px 13px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.feed-grid { display: grid; gap: 25px 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shorts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .roblox-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .icons-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 112px)); }
 .mobile .feed-grid { grid-template-columns: minmax(0, 1fr); }
-.mobile .shorts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mobile .shorts-grid, .mobile .roblox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mobile .icons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { min-width: 0; }
-.thumbnail { aspect-ratio: 16 / 9; overflow: hidden; display: grid; place-items: center; position: relative; border-radius: 8px; background: var(--subtle); }
+.thumbnail { aspect-ratio: 16 / 9; display: grid; place-items: center; position: relative; border-radius: 11px; }
 .shorts-grid .thumbnail { aspect-ratio: 9 / 16; }
 .icons-grid .thumbnail { aspect-ratio: 1; }
-.thumbnail img { width: 100%; height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; }
+.thumbnail img { width: 100%; height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; border-radius: inherit; }
+.roblox-grid .thumbnail, .icons-grid .thumbnail { border-radius: 8px; }
 .thumbnail.empty { background: radial-gradient(var(--line) 1px, transparent 1px) var(--subtle) 0 0 / 10px 10px; border: 1px dashed var(--muted); }
 .card-actions { display: flex; flex-wrap: wrap; gap: 3px; max-width: calc(100% - 8px); z-index: 1; }
-.thumbnail:not(.empty) .card-actions { position: absolute; top: 4px; left: 4px; }
-.card-actions button, .move-target { padding: 4px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font-weight: 650; font-size: .8125rem; }
-.card-actions button:hover, .move-target:hover { background: var(--subtle); }
+.thumbnail:not(.empty) .card-actions { position: absolute; top: 5px; left: 5px; opacity: 0; pointer-events: none; transition: opacity 150ms ease; }
+.thumbnail:not(.empty):is(:hover, :focus-within) .card-actions, .choosing-position .your-card .card-actions { opacity: 1; pointer-events: auto; }
+.card-menu { display: none; }
+.card-actions button, .move-target, .card-menu { padding: 4px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-weight: 650; font-size: .8125rem; }
+.card-actions button:hover, .move-target:hover, .card-menu:hover { background: var(--subtle); }
 .card-actions button:focus-visible, .move-target:focus-visible { outline-offset: -3px; }
 .card-actions .move-button[aria-pressed="true"] { background: var(--ink); color: var(--inverse); }
 .thumbnail[draggable="true"] { cursor: grab; }
@@ -110,9 +143,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .card-overlay { position: absolute; right: 6px; bottom: 6px; font-size: .6875rem; background: #171717eb; color: #fff; border-radius: 4px; padding: 1px 4px; font-weight: 650; }
 .card-details { padding-top: 8px; }
 .card h4, .card p { margin: 0; overflow-wrap: anywhere; }
-.card h4 { font-size: .875rem; font-weight: 680; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card h4 { font-size: .9375rem; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.roblox-grid h4, .icons-grid h4 { font-size: .875rem; }
 .icons-grid h4 { min-height: 2.7em; }
-.card p { color: var(--muted); font-size: .75rem; line-height: 1.3; margin-top: 3px; }
+.card p { color: var(--muted); font-size: .8125rem; line-height: 1.35; margin-top: 3px; }
 .creator-showcase { text-align: center; padding: 56px 0 59px; }
 .creator-showcase h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.04em; }
 .creator-showcase p, .footer-inner > span { color: var(--muted); font-size: .875rem; }
@@ -120,6 +154,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
 .site-footer { border-top: 1px solid var(--line); }
 .footer-inner .brand-mark { width: 35px; height: 32px; }
 .footer-inner .brand-wordmark { font-size: 18px; }
+
+@media (hover: none) {
+  .card-menu { display: grid; place-items: center; position: absolute; right: 4px; top: 4px; z-index: 2; min-width: 34px; min-height: 34px; }
+  .thumbnail:not(.empty) .card-actions { display: none; top: 40px; }
+  .thumbnail.show-actions .card-actions { display: flex; opacity: 1; pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail:not(.empty) .card-actions { transition: none; }
+}
 
 @media (max-width: 1000px) {
   .shell { width: calc(100% - 44px); }
@@ -138,7 +182,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
   .platforms .nested { margin-left: 0; }
   .platforms button { padding: 6px 7px; }
   .editor { display: grid; grid-template-columns: 1fr 1fr; column-gap: 9px; margin-top: 10px; padding-top: 10px; }
-  .editor-heading, .upload-area, #image-feedback, .privacy, .title-field:has(+ .creator-field[hidden]) { grid-column: 1 / -1; }
+  .editor-heading, .upload-area, .upload-feedback, .privacy, .game-icon-field, .title-field:has(+ .creator-field[hidden]) { grid-column: 1 / -1; }
   .editor-heading { margin-bottom: 6px; }
   .upload-area { min-height: 72px; }
   .editor label { margin-top: 7px; }
@@ -146,7 +190,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, .upload-area:has(inp
   .preview-toolbar, .preview-content { padding: 11px; }
   .preview-toolbar h2 { font-size: 1rem; }
   .view-switch button { padding: 5px; gap: 4px; }
-  .view-switch .icon { display: none; }
+  .preview-label { gap: 6px; }
+  .preview-label .platform-icon { width: 17px; height: 17px; }
+  .view-switch .device-icon { width: 13px; height: 14px; }
   .feed-grid, .roblox-grid, .shorts-grid { gap: 12px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .icons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card-actions button, .move-target { min-height: 30px; }
