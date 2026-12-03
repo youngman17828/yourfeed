@@ -24,6 +24,7 @@
     <symbol id="system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="external-link" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -55,18 +56,24 @@
           <button type="button" data-platform="roblox"><img class="platform-icon" src="./assets/icons/roblox.png" alt="">Roblox</button>
         </nav>
         <div class="editor">
-          <div class="editor-heading"><h2>Your thumbnail</h2><button id="clear-image" class="text-button" type="button" hidden>Remove</button></div>
+          <div class="editor-heading">
+            <h2>Your thumbnail <span class="image-size" id="thumbnail-size" title="Example canvas size">1280 × 720</span></h2>
+            <button id="clear-image" class="text-button" type="button" hidden>Remove</button>
+          </div>
           <div class="upload-area" id="drop-zone">
-            <input id="image-input" type="file" accept="image/*" aria-label="Choose a thumbnail image" aria-describedby="image-description image-feedback">
+            <input id="image-input" type="file" accept="image/*" aria-label="Choose a thumbnail image" aria-describedby="thumbnail-size image-description image-feedback">
             <svg class="icon upload-icon"><use href="#upload"/></svg>
             <strong id="image-action">Choose an image</strong>
             <span id="image-description">or drag it here</span>
           </div>
           <p class="upload-feedback" id="image-feedback" role="status" hidden></p>
           <section class="game-icon-field" id="game-icon-field" aria-labelledby="game-icon-title" hidden>
-            <div class="editor-heading"><h2 id="game-icon-title">Game icon</h2><button id="clear-icon" class="text-button" type="button" hidden>Remove</button></div>
+            <div class="editor-heading">
+              <h2 id="game-icon-title">Game icon <span class="image-size" id="icon-size" title="Example canvas size">512 × 512</span></h2>
+              <button id="clear-icon" class="text-button" type="button" hidden>Remove</button>
+            </div>
             <div class="upload-area" id="icon-drop-zone">
-              <input id="icon-input" type="file" accept="image/*" aria-label="Choose a square Roblox game icon" aria-describedby="icon-feedback">
+              <input id="icon-input" type="file" accept="image/*" aria-label="Choose a square Roblox game icon" aria-describedby="icon-size icon-feedback">
               <svg class="icon upload-icon"><use href="#upload"/></svg>
               <strong id="icon-action">Choose a game icon</strong>
               <span>Square preview in Continue</span>
@@ -89,7 +96,7 @@
         <header class="preview-toolbar">
           <div class="preview-label">
             <img class="platform-icon" id="preview-icon" src="./assets/icons/youtube.png" alt="">
-            <div><h2 id="preview-title">YouTube preview</h2><p id="preview-detail"></p></div>
+            <h2 id="preview-title">YouTube</h2>
           </div>
           <div id="view-switch" class="view-switch" role="group" aria-label="Preview layout">
             <button type="button" data-view="0"><img class="device-icon" src="./assets/icons/desktop.png" alt="">Desktop</button>
@@ -103,22 +110,26 @@
             <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span><svg class="icon"><use href="#phone-status"/></svg></div>
             <header class="feed-appbar">
               <div class="feed-brand"><img class="platform-icon" id="feed-icon" src="./assets/icons/youtube.png" alt=""><span id="feed-platform">YouTube</span></div>
+              <nav class="feed-nav" aria-label="Sample feed sections">
+                <button id="feed-home" type="button" aria-pressed="true">Home</button>
+                <button id="feed-secondary" type="button" aria-pressed="false">Shorts</button>
+              </nav>
               <label class="feed-search">
                 <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
                 <input id="feed-search" type="search" aria-label="Filter sample videos" placeholder="Search videos" autocomplete="off">
               </label>
             </header>
             <div class="preview-screen" id="preview-screen" role="region" aria-labelledby="feed-title">
-              <nav class="feed-nav" aria-label="Sample feed sections">
-                <button id="feed-home" type="button" aria-pressed="true">Home</button>
-                <button id="feed-secondary" type="button" aria-pressed="false">Shorts</button>
-              </nav>
               <div class="feed-heading"><h3 id="feed-title">Recommended videos</h3></div>
               <div class="feed-grid" id="feed-grid"></div>
               <p class="search-empty" id="search-empty" role="status" hidden></p>
               <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
-                <div class="feed-heading"><h3 id="continue-title">Continue</h3><span>Square game icons</span></div>
-                <div class="feed-grid icons-grid" id="continue-grid"></div>
+                <div class="feed-heading">
+                  <h3 id="continue-title">Continue</h3>
+                  <span class="continue-format">Square game icons</span>
+                  <span class="continue-scroll" id="continue-scroll">Swipe or scroll for more</span>
+                </div>
+                <div class="feed-grid icons-grid" id="continue-grid" role="group" aria-labelledby="continue-title"></div>
               </section>
             </div>
             <div class="phone-home" aria-hidden="true"></div>
@@ -129,7 +140,21 @@
 
     <section class="creator-showcase" aria-labelledby="showcase-title">
       <h2 id="showcase-title">Creator showcase</h2>
-      <p>Creator spotlights coming soon.</p>
+      <p>Meet the creators behind some of the thumbnails in the sample feed.</p>
+      <div class="creator-grid">
+        <a class="creator-card" href="https://www.youtube.com/@MrBeast">
+          <img src="./assets/samples/wilderness.jpg" alt="" loading="lazy" decoding="async">
+          <span>MrBeast <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
+        </a>
+        <a class="creator-card" href="https://www.youtube.com/@LEMMiNO">
+          <img src="./assets/samples/cicada.jpg" alt="" loading="lazy" decoding="async">
+          <span>LEMMiNO <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
+        </a>
+        <a class="creator-card" href="https://www.youtube.com/channel/UCbbgQd6gb3IytnQDyH9cXSA">
+          <img src="./assets/samples/startup.jpg" alt="" loading="lazy" decoding="async">
+          <span>XiaoLin <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
+        </a>
+      </div>
     </section>
   </main>
 
