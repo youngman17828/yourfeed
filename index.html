@@ -98,18 +98,7 @@
       </aside>
 
       <div class="preview-pane">
-        <header class="preview-toolbar">
-          <div class="preview-label">
-            <img class="platform-icon" id="preview-icon" src="./assets/icons/youtube.png" alt="">
-            <h2 id="preview-title">YouTube</h2>
-          </div>
-          <div id="view-switch" class="view-switch" role="group" aria-label="Preview layout">
-            <button type="button" data-view="0"><img class="device-icon" src="./assets/icons/desktop.png" alt="">Desktop</button>
-            <button type="button" data-view="1"><img class="device-icon" src="./assets/icons/mobile.png" alt="">Mobile</button>
-          </div>
-        </header>
         <div class="preview-content">
-          <p class="move-hint" id="move-hint" hidden>Drag your image onto another card, or use Move in the card controls.</p>
           <p class="sr-only" id="move-status" role="status"></p>
           <div class="preview-frame" id="preview-frame" data-surface="youtube">
             <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span><svg class="icon"><use href="#phone-status"/></svg></div>
@@ -119,6 +108,10 @@
                 <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
                 <input id="feed-search" type="search" aria-label="Filter sample videos" placeholder="Search videos" autocomplete="off">
               </label>
+              <div id="view-switch" class="view-switch" role="group" aria-label="Preview layout">
+                <button type="button" data-view="0"><img class="device-icon" src="./assets/icons/desktop.png" alt="">Desktop</button>
+                <button type="button" data-view="1"><img class="device-icon" src="./assets/icons/mobile.png" alt="">Mobile</button>
+              </div>
             </header>
             <nav class="feed-nav" aria-label="Sample feed sections">
               <button id="feed-home" type="button" aria-pressed="true">Home</button>
