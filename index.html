@@ -23,7 +23,7 @@
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15.1A8.4 8.4 0 0 1 9 4a8.6 8.6 0 1 0 11 11.1Z"/></symbol>
     <symbol id="system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -43,8 +43,7 @@
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">See it before <em>you post it.</em></h1>
-      <p>Test your thumbnail in YouTube and Roblox previews before it goes live.</p>
-      <a class="start-link" href="#tester">Jump to tester <svg class="icon"><use href="#arrow"/></svg></a>
+      <p>See how your thumbnail stands out alongside real videos and Roblox games.</p>
     </section>
 
     <section id="tester" class="workspace" aria-label="Thumbnail tester">
@@ -100,12 +99,23 @@
         <div class="preview-content">
           <p class="move-hint" id="move-hint" hidden>Drag your image onto another card, or use Move in the card controls.</p>
           <p class="sr-only" id="move-status" role="status"></p>
-          <div class="preview-frame" id="preview-frame">
+          <div class="preview-frame" id="preview-frame" data-surface="youtube">
             <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span><svg class="icon"><use href="#phone-status"/></svg></div>
-            <div class="phone-appbar" id="phone-appbar" hidden><img class="platform-icon" id="phone-icon" src="./assets/icons/youtube.png" alt=""><span id="phone-label">YouTube</span></div>
-            <div class="preview-screen" id="preview-screen" role="region" aria-label="Sample feed">
-              <div class="feed-heading"><h3 id="feed-title">Home feed</h3><span>Sample feed</span></div>
+            <header class="feed-appbar">
+              <div class="feed-brand"><img class="platform-icon" id="feed-icon" src="./assets/icons/youtube.png" alt=""><span id="feed-platform">YouTube</span></div>
+              <label class="feed-search">
+                <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+                <input id="feed-search" type="search" aria-label="Filter sample videos" placeholder="Search videos" autocomplete="off">
+              </label>
+            </header>
+            <div class="preview-screen" id="preview-screen" role="region" aria-labelledby="feed-title">
+              <nav class="feed-nav" aria-label="Sample feed sections">
+                <button id="feed-home" type="button" aria-pressed="true">Home</button>
+                <button id="feed-secondary" type="button" aria-pressed="false">Shorts</button>
+              </nav>
+              <div class="feed-heading"><h3 id="feed-title">Recommended videos</h3></div>
               <div class="feed-grid" id="feed-grid"></div>
+              <p class="search-empty" id="search-empty" role="status" hidden></p>
               <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
                 <div class="feed-heading"><h3 id="continue-title">Continue</h3><span>Square game icons</span></div>
                 <div class="feed-grid icons-grid" id="continue-grid"></div>
@@ -136,9 +146,7 @@
   <template id="card-template">
     <article class="card">
       <div class="thumbnail"><img alt="" draggable="false"><span class="card-overlay"></span></div>
-      <div class="card-details">
-        <div class="card-copy"><h4></h4><p class="card-author"></p><p class="card-stats"></p></div>
-      </div>
+      <div class="card-details"><h4></h4><p class="card-author"></p><p class="card-stats"></p></div>
     </article>
   </template>
 </body>

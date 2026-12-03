@@ -4,11 +4,11 @@ const platforms = {
   youtube: {
     label: "YouTube", name: "YouTube preview", titleLabel: "Video title", title: "Your video title",
     creator: true, description: "Long-form feed · 16:9 thumbnails",
-    headings: ["Home feed", "Mobile home feed"],
+    headings: ["Recommended videos", "Recommended videos"],
     samples: [
       { title: "How to never procrastinate", author: "Henry Grey Earls", stats: "3.9M views", image: "./assets/samples/procrastination.jpg" },
-      { title: "$250,000 Hunger Games In Real Life", author: "MrBeast", stats: "113M views", image: "./assets/samples/hunger-games.jpg" },
-      { title: "I Stranded 100 People In The Wilderness For $250,000", author: "MrBeast", stats: "209M views", image: "./assets/samples/wilderness.jpg" },
+      { title: "$250,000 Hunger Games In Real Life", author: "MrBeast", stats: "113M views", video: "q6fgVVmdpgY", image: "./assets/samples/hunger-games.jpg" },
+      { title: "I Stranded 100 People In The Wilderness For $250,000", author: "MrBeast", stats: "209M views", video: "6Zy5VLcEbZc", image: "./assets/samples/wilderness.jpg" },
       { title: "Letting 13,274 strangers make a presentation", stats: "1.2M views", image: "./assets/samples/presentation.jpg" },
       { title: "The Linux Experience", stats: "4.7M views", image: "./assets/samples/linux.jpg" },
       { title: "november 2026", author: "kimchi", stats: "1.5M views", image: "./assets/samples/quiet-road.jpg" },
@@ -19,6 +19,8 @@ const platforms = {
       { title: "22 Miles (35 km) in a Blizzard Without a Tent - Solo Camping in Survival Shelters", author: "Outdoor Boys", stats: "33M views", image: "./assets/samples/blizzard.jpg" },
       { title: "What Happened to Bandicam", author: "joepkg", stats: "348K views", image: "./assets/samples/bandicam.jpg" },
       { title: "macbook neo review but i respect your time", author: "Matthew Cottrell", stats: "8.7M views", image: "./assets/samples/macbook.jpg" },
+      { title: "Cicada 3301: An Internet Mystery", author: "LEMMiNO", stats: "43M views", video: "I2O7blSSzpI", image: "./assets/samples/cicada.jpg" },
+      { title: "4th Dimension Explained By A High-School Student", author: "xkcdHatGuy", stats: "61M views", video: "eGguwYPC32I", image: "./assets/samples/fourth-dimension.jpg" },
     ],
   },
   shorts: {
@@ -72,6 +74,23 @@ const robloxTiles = [
   ["grunge-outfits", "Alternative Grunge Outfits", 89, "7"],
   ["vanta-duo", "Vanta Duo", 81, "14"],
   ["food-baddies", "Throw Food For Baddies", 95, "2.9K"],
+  ["czesk-chat", "Czesk-Chat: Spatial Voice", 82, "21"],
+  ["vc-podcasts", "[VC] Podcasts 18+", 86, "1.3K"],
+  ["glorybound", "GloryBound", 99, "8.5K"],
+  ["cosmic-incremental", "Cosmic Incremental", 80, "3.9K"],
+  ["the-forge", "The Forge [SKILLS]", 94, "18K"],
+  ["prison-life", "Prison Life", 85, "3.9K"],
+  ["super-power", "Super Power Training Simulator", 74, "8.1K"],
+  ["loomian-legacy", "Loomian Legacy", 92, "2.1K"],
+  ["blox-fruits", "Blox Fruits", 92, "372K"],
+  ["throw-a-seed", "Throw a Seed", 93, "19K"],
+  ["rule-the-globe", "Rule The Globe", 88, "589"],
+  ["forest", "99 Nights in the Forest", 91, "148K"],
+  ["crazy-8-ball", "CRAZY 8 Ball", 98, "3.8K"],
+  ["roworld", "RoWorld [World PvP]", 82, "7.1K"],
+  ["project-reboot", "Project Reboot [BETA]", 87],
+  ["fearbound", "Fearbound", 74],
+  ["symphony", "Symphony Orchestra", 95, "4.2K"],
 ];
 
 const robloxIcons = [
@@ -84,6 +103,8 @@ const robloxIcons = [
   ["da-hood", "Da Hood", 70, "2.7K"],
   ["mic-up", "MIC UP 18+", 88, "1.3K"],
   ["down-river", "100 Miles Down the River", 95, "34.9K"],
+  ["build-a-bakery", "Build a Bakery", 97, "26.2K"],
+  ["ghost-driver", "Ghost Driver", 97, "4.4K"],
 ];
 
 function pickSamples(samples, count) {
@@ -97,7 +118,7 @@ function pickSamples(samples, count) {
 
 function robloxSamples(samples, count) {
   return pickSamples(samples, count).map(([file, title, rating, players]) => ({
-    title, stats: `${rating}% liked · ${players} playing`, image: `./assets/samples/roblox/${file}.jpg`,
+    title, stats: players ? `${rating}% liked · ${players} playing` : `${rating}% liked`, image: `./assets/samples/roblox/${file}.jpg`,
   }));
 }
 
@@ -120,7 +141,10 @@ const creatorInput = document.querySelector("#creator-name");
 const feed = document.querySelector("#feed-grid");
 const frame = document.querySelector("#preview-frame");
 const previewScreen = document.querySelector("#preview-screen");
-const phoneAppbar = document.querySelector("#phone-appbar");
+const feedSearch = document.querySelector("#feed-search");
+const feedHome = document.querySelector("#feed-home");
+const feedSecondary = document.querySelector("#feed-secondary");
+const searchEmpty = document.querySelector("#search-empty");
 const gameIconField = document.querySelector("#game-icon-field");
 const continueSection = document.querySelector("#continue-section");
 const continueGrid = document.querySelector("#continue-grid");
@@ -166,6 +190,7 @@ function cardFor(data, isUser, key) {
   const userImage = slot.file || uploads.image.file;
   const imageSource = isUser ? userImage?.url : data.image;
   card.classList.toggle("your-card", isUser);
+  card.dataset.search = `${data.title} ${data.author || ""}`.toLowerCase();
   if (imageSource) {
     photo.src = imageSource;
     photo.alt = isUser ? (isIcon ? "Your game icon preview" : "Your thumbnail") : "";
@@ -221,7 +246,20 @@ function cardFor(data, isUser, key) {
   author.textContent = data.author || "";
   author.hidden = !data.author;
   card.querySelector(".card-stats").textContent = data.stats;
-  card.querySelector("h4").textContent = data.title;
+  const heading = card.querySelector("h4");
+  heading.textContent = data.title;
+  if (!isUser && (key === "youtube" || key === "shorts")) {
+    const link = document.createElement("a");
+    link.className = "video-link";
+    link.href = data.video
+      ? `https://www.youtube.com/watch?v=${data.video}`
+      : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${data.title} ${data.author || ""}`.trim())}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", `${data.video ? "Watch" : "Find"} ${data.title} on YouTube (opens in a new tab)`);
+    link.textContent = data.title;
+    heading.replaceChildren(link);
+  }
   return card;
 }
 
@@ -259,15 +297,22 @@ function render() {
   document.querySelector("#preview-title").textContent = config.name;
   const platformIcon = `./assets/icons/${platform}.png`;
   document.querySelector("#preview-icon").src = platformIcon;
-  document.querySelector("#phone-icon").src = platformIcon;
-  document.querySelector("#phone-label").textContent = config.label;
+  document.querySelector("#feed-icon").src = platformIcon;
+  document.querySelector("#feed-platform").textContent = config.label;
+  feedSearch.placeholder = roblox ? "Search experiences" : (platform === "shorts" ? "Search Shorts" : "Search videos");
+  feedSearch.setAttribute("aria-label", roblox ? "Filter sample experiences" : "Filter sample videos");
+  feedHome.textContent = roblox ? "For you" : "Home";
+  feedSecondary.textContent = roblox ? "Continue" : "Shorts";
+  feedHome.setAttribute("aria-pressed", platform !== "shorts");
+  if (roblox) feedSecondary.removeAttribute("aria-pressed");
+  else feedSecondary.setAttribute("aria-pressed", platform === "shorts");
   document.querySelector("#preview-detail").textContent = config.description || "Homepage tiles · 16:9 and square icons";
   document.querySelector("#feed-title").textContent = config.headings[roblox ? 0 : view];
   document.querySelector("#title-label").textContent = config.titleLabel;
   document.querySelector("#creator-field").hidden = !config.creator;
   gameIconField.hidden = !roblox;
+  frame.dataset.surface = platform;
   frame.classList.toggle("mobile", mobile);
-  phoneAppbar.hidden = !mobile;
   if (mobile) previewScreen.setAttribute("tabindex", "0");
   else previewScreen.removeAttribute("tabindex");
   feed.className = `feed-grid ${platform}-grid`;
@@ -275,8 +320,27 @@ function render() {
   continueSection.hidden = !roblox;
   if (roblox) paintFeed(continueGrid, "continue", userCard);
   else continueGrid.replaceChildren();
+  filterSamples();
   moveHint.hidden = !uploads.image.file && !(roblox && uploads.icon.file);
   updateDraft();
+}
+
+function filterSamples() {
+  stopMoving();
+  const query = feedSearch.value.trim().toLowerCase();
+  let matches = 0;
+  for (const grid of [feed, continueGrid]) {
+    let visibleSamples = 0;
+    for (const card of grid.querySelectorAll(".card:not(.your-card)")) {
+      card.hidden = !card.dataset.search.includes(query);
+      if (!card.hidden) visibleSamples++;
+    }
+    matches += visibleSamples;
+    const moveButton = grid.querySelector(".move-button");
+    if (moveButton) moveButton.disabled = visibleSamples === 0;
+  }
+  searchEmpty.hidden = !query || matches > 0;
+  searchEmpty.textContent = searchEmpty.hidden ? "" : "No samples match your search.";
 }
 
 function stopMoving(restoreFocus = false) {
@@ -297,7 +361,7 @@ function toggleMove(grid) {
   movingGrid = grid;
   grid.classList.add("choosing-position");
   grid.querySelector(".move-button").setAttribute("aria-pressed", "true");
-  grid.querySelector(".move-target").focus({ preventScroll: true });
+  grid.querySelector(".card:not([hidden]) .move-target").focus({ preventScroll: true });
   moveStatus.textContent = "Choose a card to swap positions. Press Escape to cancel.";
 }
 
@@ -470,6 +534,7 @@ for (const button of platformButtons) {
     drafts[platform] = titleInput.value;
     platform = button.dataset.platform;
     titleInput.value = drafts[platform] || "";
+    feedSearch.value = "";
     previewScreen.scrollTop = 0;
     render();
   });
@@ -481,6 +546,24 @@ for (const button of viewButtons) {
     render();
   });
 }
+
+feedSearch.addEventListener("input", filterSamples);
+feedHome.addEventListener("click", () => {
+  if (platform === "shorts") platformButtons.find((button) => button.dataset.platform === "youtube").click();
+  else {
+    feedSearch.value = "";
+    filterSamples();
+    previewScreen.scrollTop = 0;
+  }
+});
+feedSecondary.addEventListener("click", () => {
+  if (platform === "youtube") platformButtons.find((button) => button.dataset.platform === "shorts").click();
+  if (platform === "roblox") {
+    feedSearch.value = "";
+    filterSamples();
+    continueSection.scrollIntoView({ block: "nearest" });
+  }
+});
 
 titleInput.addEventListener("input", updateDraft);
 creatorInput.addEventListener("input", updateDraft);
