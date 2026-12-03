@@ -24,7 +24,6 @@
     <symbol id="system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="external-link" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -47,7 +46,7 @@
       <p>See how your thumbnail stands out alongside real videos and Roblox games.</p>
     </section>
 
-    <section id="tester" class="workspace" aria-label="Thumbnail tester">
+    <section id="tester" class="workspace" data-platform="youtube" aria-label="Thumbnail tester">
       <aside class="sidebar">
         <nav class="platforms" aria-label="Preview platforms">
           <h2>Platforms</h2>
@@ -79,6 +78,12 @@
               <span>Square preview in Continue</span>
             </div>
             <p class="upload-feedback" id="icon-feedback" role="status">Uses your thumbnail until you add an icon.</p>
+            <details class="upload-specs">
+              <summary>Roblox upload specs</summary>
+              <p><strong>Thumbnail:</strong> 1920 × 1080 recommended (16:9). Roblox accepts JPG, PNG, GIF, TGA, and BMP. Keep Home Page personalization uploads under 3 MB.</p>
+              <p><strong>Game icon:</strong> Square, at least 512 × 512 pixels.</p>
+              <p class="spec-links"><a href="https://create.roblox.com/docs/production/publishing/thumbnails#images" target="_blank" rel="noopener noreferrer">Thumbnail guide</a><a href="https://create.roblox.com/docs/production/publishing/experience-icons#quality-and-aspect-ratio" target="_blank" rel="noopener noreferrer">Icon guide</a></p>
+            </details>
           </section>
           <div class="title-field">
             <label for="item-title" id="title-label">Video title</label>
@@ -109,23 +114,23 @@
           <div class="preview-frame" id="preview-frame" data-surface="youtube">
             <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span><svg class="icon"><use href="#phone-status"/></svg></div>
             <header class="feed-appbar">
-              <div class="feed-brand"><img class="platform-icon" id="feed-icon" src="./assets/icons/youtube.png" alt=""><span id="feed-platform">YouTube</span></div>
-              <nav class="feed-nav" aria-label="Sample feed sections">
-                <button id="feed-home" type="button" aria-pressed="true">Home</button>
-                <button id="feed-secondary" type="button" aria-pressed="false">Shorts</button>
-              </nav>
+              <button type="button" class="feed-brand" id="feed-brand" aria-label="Go to YouTube Home"><img class="platform-icon" id="feed-icon" src="./assets/icons/youtube.png" alt=""><span id="feed-platform">YouTube</span></button>
               <label class="feed-search">
                 <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
                 <input id="feed-search" type="search" aria-label="Filter sample videos" placeholder="Search videos" autocomplete="off">
               </label>
             </header>
+            <nav class="feed-nav" aria-label="Sample feed sections">
+              <button id="feed-home" type="button" aria-pressed="true">Home</button>
+              <button id="feed-secondary" type="button" aria-pressed="false">Shorts</button>
+            </nav>
             <div class="preview-screen" id="preview-screen" role="region" aria-labelledby="feed-title">
               <div class="feed-heading"><h3 id="feed-title">Recommended videos</h3></div>
               <div class="feed-grid" id="feed-grid"></div>
               <p class="search-empty" id="search-empty" role="status" hidden></p>
               <section class="continue-section" id="continue-section" aria-labelledby="continue-title" hidden>
                 <div class="feed-heading">
-                  <h3 id="continue-title">Continue</h3>
+                  <h3 id="continue-title" tabindex="-1">Continue</h3>
                   <span class="continue-format">Square game icons</span>
                   <span class="continue-scroll" id="continue-scroll">Swipe or scroll for more</span>
                 </div>
@@ -140,21 +145,7 @@
 
     <section class="creator-showcase" aria-labelledby="showcase-title">
       <h2 id="showcase-title">Creator showcase</h2>
-      <p>Meet the creators behind some of the thumbnails in the sample feed.</p>
-      <div class="creator-grid">
-        <a class="creator-card" href="https://www.youtube.com/@MrBeast">
-          <img src="./assets/samples/wilderness.jpg" alt="" loading="lazy" decoding="async">
-          <span>MrBeast <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
-        </a>
-        <a class="creator-card" href="https://www.youtube.com/@LEMMiNO">
-          <img src="./assets/samples/cicada.jpg" alt="" loading="lazy" decoding="async">
-          <span>LEMMiNO <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
-        </a>
-        <a class="creator-card" href="https://www.youtube.com/channel/UCbbgQd6gb3IytnQDyH9cXSA">
-          <img src="./assets/samples/startup.jpg" alt="" loading="lazy" decoding="async">
-          <span>XiaoLin <svg class="icon" aria-hidden="true"><use href="#external-link"/></svg></span>
-        </a>
-      </div>
+      <p>Creator spotlights coming soon.</p>
     </section>
   </main>
 

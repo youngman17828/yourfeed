@@ -123,7 +123,7 @@ function robloxSamples(samples, count) {
 }
 
 const feedOrder = {
-  youtube: [null, ...pickSamples(platforms.youtube.samples, 7)],
+  youtube: [null, ...pickSamples(platforms.youtube.samples, 5)],
   shorts: [null, ...pickSamples(platforms.shorts.samples, 3)],
   roblox: [null, ...robloxSamples(robloxTiles, 11)],
   continue: [null, ...robloxSamples(robloxIcons, 7)],
@@ -140,8 +140,10 @@ const titleInput = document.querySelector("#item-title");
 const creatorInput = document.querySelector("#creator-name");
 const feed = document.querySelector("#feed-grid");
 const frame = document.querySelector("#preview-frame");
+const workspace = document.querySelector("#tester");
 const previewScreen = document.querySelector("#preview-screen");
 const feedSearch = document.querySelector("#feed-search");
+const feedBrand = document.querySelector("#feed-brand");
 const feedHome = document.querySelector("#feed-home");
 const feedSecondary = document.querySelector("#feed-secondary");
 const searchEmpty = document.querySelector("#search-empty");
@@ -151,11 +153,11 @@ const continueGrid = document.querySelector("#continue-grid");
 const moveHint = document.querySelector("#move-hint");
 const moveStatus = document.querySelector("#move-status");
 const cardTemplate = document.querySelector("#card-template");
-const revealedImages = new Set();
 const drafts = {};
 const defaultDevice = matchMedia("(max-width: 720px)").matches ? 1 : 0;
 const views = { youtube: defaultDevice, shorts: defaultDevice, roblox: defaultDevice };
 let platform = "youtube";
+let continueScrollFrame = 0;
 let movingGrid = null;
 let draggedCard = null;
 
@@ -196,11 +198,6 @@ function cardFor(data, isUser, key) {
     photo.alt = isUser ? (isIcon ? "Your game icon preview" : "Your thumbnail") : "";
     photo.loading = isUser ? "eager" : "lazy";
     photo.decoding = "async";
-    photo.addEventListener("load", () => {
-      if (!photo.isConnected || revealedImages.has(imageSource)) return;
-      revealedImages.add(imageSource);
-      photo.classList.add("image-arrived");
-    }, { once: true });
     photo.src = imageSource;
   } else {
     photo.remove();
@@ -298,6 +295,7 @@ function render() {
 
   stopMoving();
   document.title = `Your Feed - ${config.label}`;
+  workspace.dataset.platform = platform;
   for (const button of platformButtons) button.setAttribute("aria-pressed", button.dataset.platform === platform);
   for (const [index, button] of viewButtons.entries()) button.setAttribute("aria-pressed", view === index);
 
@@ -307,6 +305,7 @@ function render() {
   document.querySelector("#preview-icon").src = platformIcon;
   document.querySelector("#feed-icon").src = platformIcon;
   document.querySelector("#feed-platform").textContent = config.label;
+  feedBrand.setAttribute("aria-label", roblox ? "Go to Roblox For you" : "Go to YouTube Home");
   feedSearch.placeholder = roblox ? "Search experiences" : (platform === "shorts" ? "Search Shorts" : "Search videos");
   feedSearch.setAttribute("aria-label", roblox ? "Filter sample experiences" : "Filter sample videos");
   feedHome.textContent = roblox ? "For you" : "Home";
@@ -314,9 +313,7 @@ function render() {
   feedHome.setAttribute("aria-pressed", platform !== "shorts");
   if (roblox) feedSecondary.removeAttribute("aria-pressed");
   else feedSecondary.setAttribute("aria-pressed", platform === "shorts");
-  const feedTitle = document.querySelector("#feed-title");
-  feedTitle.textContent = config.headings[roblox ? 0 : view];
-  feedTitle.parentElement.classList.toggle("sr-only", !roblox);
+  document.querySelector("#feed-title").textContent = config.headings[roblox ? 0 : view];
   document.querySelector("#title-label").textContent = config.titleLabel;
   document.querySelector("#creator-field").hidden = !config.creator;
   gameIconField.hidden = !roblox;
@@ -503,10 +500,7 @@ async function loadImage(slot, file, key, targetIndex) {
     URL.revokeObjectURL(url);
     return;
   }
-  if (slot.file) {
-    revealedImages.delete(slot.file.url);
-    URL.revokeObjectURL(slot.file.url);
-  }
+  if (slot.file) URL.revokeObjectURL(slot.file.url);
   slot.file = { url, name: file.name };
   if (key) placeThumbnail(key, targetIndex);
   updateImageControls(slot);
@@ -541,7 +535,6 @@ for (const [name, slot] of Object.entries(uploads)) {
   });
   slot.clear.addEventListener("click", () => {
     slot.request++;
-    revealedImages.delete(slot.file.url);
     URL.revokeObjectURL(slot.file.url);
     slot.file = null;
     updateImageControls(slot);
@@ -549,16 +542,18 @@ for (const [name, slot] of Object.entries(uploads)) {
   });
 }
 
-for (const button of platformButtons) {
-  button.addEventListener("click", () => {
-    drafts[platform] = titleInput.value;
-    platform = button.dataset.platform;
-    titleInput.value = drafts[platform] || "";
-    feedSearch.value = "";
-    previewScreen.scrollTop = 0;
-    render();
-  });
+function selectPlatform(next, view = views[next]) {
+  cancelAnimationFrame(continueScrollFrame);
+  drafts[platform] = titleInput.value;
+  platform = next;
+  views[platform] = view;
+  titleInput.value = drafts[platform] || "";
+  feedSearch.value = "";
+  render();
+  previewScreen.scrollTop = 0;
 }
+
+for (const button of platformButtons) button.addEventListener("click", () => selectPlatform(button.dataset.platform));
 
 for (const button of viewButtons) {
   button.addEventListener("click", () => {
@@ -568,22 +563,35 @@ for (const button of viewButtons) {
 }
 
 feedSearch.addEventListener("input", filterSamples);
-feedHome.addEventListener("click", () => {
-  if (platform === "shorts") platformButtons.find((button) => button.dataset.platform === "youtube").click();
-  else {
-    feedSearch.value = "";
-    filterSamples();
-    previewScreen.scrollTop = 0;
-  }
-});
+function showFeedHome() {
+  const home = platform === "shorts" ? "youtube" : platform;
+  selectPlatform(home, views[platform]);
+  frame.querySelector(".feed-appbar").scrollIntoView({ block: "nearest" });
+}
+
+feedBrand.addEventListener("click", showFeedHome);
+feedHome.addEventListener("click", showFeedHome);
 feedSecondary.addEventListener("click", () => {
-  if (platform === "youtube") platformButtons.find((button) => button.dataset.platform === "shorts").click();
-  if (platform === "roblox") {
-    feedSearch.value = "";
-    filterSamples();
-    continueSection.scrollIntoView({ block: "nearest" });
-    if (frame.classList.contains("mobile")) continueGrid.focus({ preventScroll: true });
+  if (platform !== "roblox") {
+    selectPlatform("shorts", views[platform]);
+    return;
   }
+
+  feedSearch.value = "";
+  filterSamples();
+  if (frame.classList.contains("mobile")) {
+    cancelAnimationFrame(continueScrollFrame);
+    continueScrollFrame = requestAnimationFrame(() => {
+      if (continueSection.hidden || !frame.classList.contains("mobile")) return;
+      const top = continueSection.getBoundingClientRect().top - previewScreen.getBoundingClientRect().top;
+      previewScreen.scrollTop += top - 12;
+      continueGrid.focus({ preventScroll: true });
+    });
+    return;
+  }
+
+  continueSection.scrollIntoView({ block: "start" });
+  document.querySelector("#continue-title").focus({ preventScroll: true });
 });
 
 titleInput.addEventListener("input", updateDraft);
